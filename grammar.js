@@ -74,10 +74,13 @@ module.exports = grammar({
     // mistaken for the start of a new declaration_statement, which would
     // otherwise happen for reserved words like LOCAL/PRIVATE/PUBLIC/PARAM
     // since the grammar has no statement boundaries to rule that out.
+    // Also covers expressions evaluated in the alias' work area
+    // (e.g. PAGREC->(DbSkip())), which would otherwise be mis-parsed as a
+    // call to PAGREC with an ERROR node on the arrow.
     field_access: ($) => prec(2, seq(
       field("object", $.identifier),
       "->",
-      field("field", $.identifier)
+      field("field", choice($.identifier, $.parenthesized_expression))
     )),
 
     if_opener: ($) => $.if_keyword,
